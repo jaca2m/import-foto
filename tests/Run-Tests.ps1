@@ -35,6 +35,7 @@ function Run-Test([string]$name, [scriptblock]$body) {
 try {
     # Compile current src/ into temporary test assembly (works even when VideoImporter.exe is running)
     $sources = @(
+        (Join-Path $repoRoot "src\Localization.cs"),
         (Join-Path $repoRoot "src\Models.cs"),
         (Join-Path $repoRoot "src\ThemeManager.cs"),
         (Join-Path $repoRoot "src\MetadataHelper.cs"),

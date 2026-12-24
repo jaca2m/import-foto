@@ -10,8 +10,12 @@ namespace VideoImporter
     public static class AppInfo
     {
         public const string Name = "Importer Filmów";
-        public const string Version = "1.8.0";
-        public const string AssemblyVersion = "1.8.0.0";
+        public const string Version = "1.9.2";
+        public const string AssemblyVersion = "1.9.2.0";
+        public const string License = "Freeware (zakaz odsprzedaży)";
+        public const string Author = "Jacek Markiewicz";
+        public const string Website = "www.jacekmarkiewicz.pl";
+        public const string Copyright = "Copyright (c) 2026 Jacek Markiewicz (www.jacekmarkiewicz.pl)";
     }
 
     public static class ThemeManager

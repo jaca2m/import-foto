@@ -71,10 +71,11 @@ namespace VideoImporter
         public MainWindow()
         {
             _settings = ImporterService.LoadSettings();
+            L.CurrentLanguage = _settings.Language;
             ThemeManager.ApplyTheme(_settings.DarkMode);
             CardWidth = _settings.CardWidth >= 140.0 && _settings.CardWidth <= 360.0 ? _settings.CardWidth : 206.0;
 
-            Title = string.Format("{0} v{1} (bez zdjęć)", AppInfo.Name, AppInfo.Version);
+            Title = L.F("AppTitle", AppInfo.Name, AppInfo.Version);
             Width = 1240;
             Height = 790;
             MinWidth = 940;
@@ -175,7 +176,7 @@ namespace VideoImporter
 
             TextBlock srcLabel = new TextBlock
             {
-                Text = "Źródło (karta / folder):",
+                Text = L.T("SourceLabel"),
                 VerticalAlignment = VerticalAlignment.Center,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 10, 8)
@@ -196,13 +197,13 @@ namespace VideoImporter
             Grid.SetRow(_sourceBox, 0);
             Grid.SetColumn(_sourceBox, 1);
 
-            Button browseSrcBtn = CreateButton("Przeglądaj...", false);
+            Button browseSrcBtn = CreateButton(L.T("Browse"), false);
             browseSrcBtn.Margin = new Thickness(0, 0, 8, 8);
-            browseSrcBtn.Click += delegate { BrowseFolder(_sourceBox, "Wybierz folder źródłowy (np. kartę SD)"); };
+            browseSrcBtn.Click += delegate { BrowseFolder(_sourceBox, L.T("PickSourceDlg")); };
             Grid.SetRow(browseSrcBtn, 0);
             Grid.SetColumn(browseSrcBtn, 2);
 
-            _scanBtn = CreateButton("Skanuj źródło", true);
+            _scanBtn = CreateButton(L.T("ScanSource"), true);
             _scanBtn.Margin = new Thickness(0, 0, 8, 8);
             _scanBtn.Width = 140;
             _scanBtn.Click += async delegate { await ScanAsync(); };
@@ -213,7 +214,7 @@ namespace VideoImporter
             _settingsBtn.Width = 36;
             _settingsBtn.FontSize = 16;
             _settingsBtn.Padding = new Thickness(0);
-            _settingsBtn.ToolTip = "Konfiguracja i opcje (tryb ciemny, katalogi, filtrowanie)";
+            _settingsBtn.ToolTip = L.T("SettingsTip");
             _settingsBtn.Margin = new Thickness(0, 0, 0, 8);
             _settingsBtn.Click += delegate { OpenSettingsDialog(); };
             Grid.SetRow(_settingsBtn, 0);
@@ -221,7 +222,7 @@ namespace VideoImporter
 
             TextBlock dstLabel = new TextBlock
             {
-                Text = "Katalog docelowy (korzeń):",
+                Text = L.T("DestLabel"),
                 VerticalAlignment = VerticalAlignment.Center,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 10, 0)
@@ -242,13 +243,13 @@ namespace VideoImporter
             Grid.SetRow(_destBox, 1);
             Grid.SetColumn(_destBox, 1);
 
-            Button browseDstBtn = CreateButton("Przeglądaj...", false);
+            Button browseDstBtn = CreateButton(L.T("Browse"), false);
             browseDstBtn.Margin = new Thickness(0, 0, 8, 0);
-            browseDstBtn.Click += delegate { BrowseFolder(_destBox, "Wybierz katalog docelowy (korzeń archiwum)"); };
+            browseDstBtn.Click += delegate { BrowseFolder(_destBox, L.T("PickDestDlg")); };
             Grid.SetRow(browseDstBtn, 1);
             Grid.SetColumn(browseDstBtn, 2);
 
-            _importBtn = CreateButton("Importuj", true);
+            _importBtn = CreateButton(L.T("ImportBtn"), true);
             _importBtn.Width = 140;
             _importBtn.SetResourceReference(Button.BackgroundProperty, "ImportBtnBg");
             _importBtn.IsEnabled = false;
@@ -261,7 +262,7 @@ namespace VideoImporter
             themeQuickBtn.Width = 36;
             themeQuickBtn.FontSize = 15;
             themeQuickBtn.Padding = new Thickness(0);
-            themeQuickBtn.ToolTip = "Przełącz tryb jasny / ciemny";
+            themeQuickBtn.ToolTip = L.T("ThemeTip");
             themeQuickBtn.Click += delegate
             {
                 _settings.DarkMode = !_settings.DarkMode;
@@ -293,7 +294,7 @@ namespace VideoImporter
             StackPanel countersPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             _summaryNewText = new TextBlock
             {
-                Text = "Do zaimportowania: 0",
+                Text = L.F("ToImportCount", 0, "0 B"),
                 FontWeight = FontWeights.Bold,
                 Margin = new Thickness(0, 0, 18, 0)
             };
@@ -301,14 +302,14 @@ namespace VideoImporter
 
             _summarySkippedText = new TextBlock
             {
-                Text = "Już zaimportowane (pominięte): 0",
+                Text = L.F("SkippedImportedCount", 0),
                 Margin = new Thickness(0, 0, 18, 0)
             };
             _summarySkippedText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
 
             _summaryPhotosText = new TextBlock
             {
-                Text = "Pominięte zdjęcia: 0"
+                Text = L.F("SkippedPhotosCount", 0)
             };
             _summaryPhotosText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
 
@@ -321,7 +322,7 @@ namespace VideoImporter
             StackPanel filterPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             TextBlock viewLbl = new TextBlock
             {
-                Text = "Widok:",
+                Text = L.T("ViewLabel"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 6, 0)
             };
@@ -330,9 +331,9 @@ namespace VideoImporter
 
             _filterCombo = new ComboBox { Width = 175, Height = 26, VerticalContentAlignment = VerticalAlignment.Center };
             ApplyInputResources(_filterCombo);
-            _filterCombo.Items.Add("Wszystkie filmy");
-            _filterCombo.Items.Add("Tylko do importu");
-            _filterCombo.Items.Add("Już zaimportowane");
+            _filterCombo.Items.Add(L.T("FilterAll"));
+            _filterCombo.Items.Add(L.T("FilterNew"));
+            _filterCombo.Items.Add(L.T("FilterImported"));
             _filterCombo.SelectedIndex = 0;
             _filterCombo.SelectionChanged += delegate
             {
@@ -340,13 +341,13 @@ namespace VideoImporter
             };
             filterPanel.Children.Add(_filterCombo);
 
-            Button selectAllNewBtn = CreateButton("Zaznacz nowe", false);
+            Button selectAllNewBtn = CreateButton(L.T("SelectAllNew"), false);
             selectAllNewBtn.Height = 26;
             selectAllNewBtn.Margin = new Thickness(8, 0, 0, 0);
             selectAllNewBtn.Click += delegate { SetNewSelection(true); };
             filterPanel.Children.Add(selectAllNewBtn);
 
-            Button deselectAllBtn = CreateButton("Odznacz", false);
+            Button deselectAllBtn = CreateButton(L.T("DeselectAll"), false);
             deselectAllBtn.Height = 26;
             deselectAllBtn.Margin = new Thickness(6, 0, 12, 0);
             deselectAllBtn.Click += delegate { SetNewSelection(false); };
@@ -354,7 +355,7 @@ namespace VideoImporter
 
             TextBlock sizeLbl = new TextBlock
             {
-                Text = "Rozmiar:",
+                Text = L.T("SizeLabel"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 6, 0)
             };
@@ -369,7 +370,7 @@ namespace VideoImporter
                 Value = CardWidth,
                 TickFrequency = 10,
                 VerticalAlignment = VerticalAlignment.Center,
-                ToolTip = "Powiększ lub zmniejsz ramki z miniaturkami"
+                ToolTip = L.T("SizeTip")
             };
             scaleSlider.ValueChanged += delegate
             {
@@ -428,7 +429,7 @@ namespace VideoImporter
 
             TextBlock rightTitle = new TextBlock
             {
-                Text = "Struktura docelowa (kopiowanie z karty)",
+                Text = L.T("RightTitle"),
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,
                 Margin = new Thickness(0, 0, 0, 8)
@@ -450,21 +451,21 @@ namespace VideoImporter
             StackPanel rightSummaryStack = new StackPanel();
             _rightCountText = new TextBlock
             {
-                Text = "Pliki do skopiowania z karty: 0",
+                Text = L.F("RightFilesToCopy", 0),
                 FontWeight = FontWeights.Bold
             };
             _rightCountText.SetResourceReference(TextBlock.ForegroundProperty, "AccentText");
 
             _rightSizeText = new TextBlock
             {
-                Text = "Łączny rozmiar: 0 B",
+                Text = L.F("RightTotalSize", "0 B"),
                 Margin = new Thickness(0, 2, 0, 0)
             };
             _rightSizeText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
 
             _rightSkippedText = new TextBlock
             {
-                Text = "Pominięte (już zaimportowane): 0",
+                Text = L.F("RightSkipped", 0),
                 Margin = new Thickness(0, 2, 0, 0)
             };
             _rightSkippedText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
@@ -505,7 +506,7 @@ namespace VideoImporter
 
             _statusBarText = new TextBlock
             {
-                Text = "Wybierz katalog źródłowy i docelowy, a następnie kliknij „Skanuj źródło”.",
+                Text = L.T("StatusReady"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             _statusBarText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
@@ -522,7 +523,7 @@ namespace VideoImporter
             };
             Grid.SetColumn(_progressBar, 1);
 
-            _cancelBtn = CreateButton("Anuluj", false);
+            _cancelBtn = CreateButton(L.T("Cancel"), false);
             _cancelBtn.Height = 26;
             _cancelBtn.IsEnabled = false;
             _cancelBtn.Click += delegate { CancelAllBackgroundWork(); };
@@ -533,9 +534,13 @@ namespace VideoImporter
                 Text = "v" + AppInfo.Version,
                 VerticalAlignment = VerticalAlignment.Center,
                 FontSize = 11,
-                Margin = new Thickness(12, 0, 2, 0)
+                Margin = new Thickness(12, 0, 2, 0),
+                Cursor = System.Windows.Input.Cursors.Hand,
+                ToolTip = L.T("SecAbout"),
+                TextDecorations = TextDecorations.Underline
             };
-            versionBadge.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            versionBadge.SetResourceReference(TextBlock.ForegroundProperty, "AccentText");
+            versionBadge.MouseLeftButtonUp += delegate { ShowAboutDialog(); };
             Grid.SetColumn(versionBadge, 3);
 
             footerGrid.Children.Add(_statusBarText);
@@ -554,16 +559,26 @@ namespace VideoImporter
         {
             if (_isBusy)
             {
-                MessageBox.Show("Poczekaj na zakończenie bieżącej operacji.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowAppMessage(L.T("MsgInfo"), L.T("MsgBusy"));
                 return;
             }
 
             PersistCurrentDirectories();
+            string prevLang = _settings.Language ?? "pl";
             SettingsWindow dlg = new SettingsWindow(this, _settings);
             if (dlg.ShowDialog() == true && dlg.ResultSettings != null)
             {
                 _settings = dlg.ResultSettings;
                 ThemeManager.ApplyTheme(_settings.DarkMode);
+                L.CurrentLanguage = _settings.Language;
+
+                if (!string.Equals(prevLang, _settings.Language, StringComparison.OrdinalIgnoreCase))
+                {
+                    Title = L.F("AppTitle", AppInfo.Name, AppInfo.Version);
+                    BuildUi();
+                    _videoListBox.ItemsSource = _videosView;
+                }
+
                 _sourceBox.Text = _settings.SourceDir ?? "";
                 _destBox.Text = _settings.DestDir ?? "";
                 ImporterService.SaveSettings(_settings);
@@ -746,7 +761,7 @@ namespace VideoImporter
 
             if (string.IsNullOrWhiteSpace(sourceDir) || !Directory.Exists(sourceDir))
             {
-                MessageBox.Show("Wskazany katalog źródłowy nie istnieje.", "Brak źródła", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ShowAppMessage(L.T("MsgNoSourceTitle"), L.T("MsgNoSource"));
                 return;
             }
 
@@ -756,7 +771,7 @@ namespace VideoImporter
             _scanCts = new CancellationTokenSource();
             CancellationToken token = _scanCts.Token;
 
-            SetBusy(true, "Skanowanie katalogu źródłowego...");
+            SetBusy(true, L.T("StatusScanning"));
             _videos.Clear();
             _folderTree.Items.Clear();
             _progressBar.IsIndeterminate = true;
@@ -776,7 +791,7 @@ namespace VideoImporter
                 }
 
                 RefreshDynamicCountersAndTree();
-                _statusBarText.Text = string.Format("Zakończono skanowanie. Znaleziono {0} plików wideo.", result.Videos.Count);
+                _statusBarText.Text = L.F("StatusScanDone", result.Videos.Count);
 
                 StartThumbnailLoading(result.Videos);
 
@@ -785,7 +800,7 @@ namespace VideoImporter
                 {
                     _progressBar.IsIndeterminate = false;
                     _progressBar.Value = 0;
-                    _statusBarText.Text = "Weryfikacja sum kontrolnych MD5...";
+                    _statusBarText.Text = L.T("StatusMd5");
                     await Task.Run(delegate
                     {
                         ImporterService.VerifyChecksums(
@@ -799,7 +814,7 @@ namespace VideoImporter
                                     _progressBar.Value = total > 0 ? (done * 100.0) / total : 0;
                                     if (!string.IsNullOrEmpty(fileName))
                                     {
-                                        _statusBarText.Text = string.Format("Weryfikacja MD5 ({0}/{1}): {2}",
+                                        _statusBarText.Text = L.F("StatusMd5Progress",
                                             done + 1, total, fileName);
                                     }
                                 }));
@@ -815,17 +830,17 @@ namespace VideoImporter
                     }, token);
 
                     RefreshDynamicCountersAndTree();
-                    _statusBarText.Text = string.Format("Zakończono skanowanie i weryfikację MD5. Plików wideo: {0}.", result.Videos.Count);
+                    _statusBarText.Text = L.F("StatusScanMd5Done", result.Videos.Count);
                 }
             }
             catch (OperationCanceledException)
             {
-                _statusBarText.Text = "Skanowanie anulowane.";
+                _statusBarText.Text = L.T("StatusScanCancelled");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Błąd podczas skanowania: " + ex.Message, "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
-                _statusBarText.Text = "Błąd skanowania.";
+                ShowAppMessage(L.T("MsgError"), L.F("MsgScanErr", ex.Message));
+                _statusBarText.Text = L.T("StatusScanError");
             }
             finally
             {
@@ -898,8 +913,7 @@ namespace VideoImporter
             string destDir = _destBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(destDir))
             {
-                MessageBox.Show("Wskaż katalog docelowy (korzeń), do którego mają zostać zaimportowane filmy.",
-                    "Brak katalogu docelowego", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ShowAppMessage(L.T("MsgNoDestTitle"), L.T("MsgNoDest"));
                 return;
             }
 
@@ -914,7 +928,7 @@ namespace VideoImporter
 
             if (toImport.Count == 0)
             {
-                MessageBox.Show("Brak nowych zaznaczonych plików do zaimportowania.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowAppMessage(L.T("MsgInfo"), L.T("MsgNothingSelected"));
                 return;
             }
 
@@ -923,7 +937,7 @@ namespace VideoImporter
             _importCts = new CancellationTokenSource();
             CancellationToken token = _importCts.Token;
 
-            SetBusy(true, "Rozpoczynanie importu...");
+            SetBusy(true, L.T("StatusImportStart"));
             _progressBar.IsIndeterminate = false;
             _progressBar.Value = 0;
 
@@ -946,7 +960,7 @@ namespace VideoImporter
                                 _progressBar.Value = Math.Min(100, pct);
                                 if (!string.IsNullOrEmpty(p.CurrentFileName))
                                 {
-                                    _statusBarText.Text = string.Format("Kopiowanie ({0}/{1}): {2}",
+                                    _statusBarText.Text = L.F("StatusCopying",
                                         p.CompletedFiles + 1, p.TotalFiles, p.CurrentFileName);
                                 }
                             }));
@@ -963,19 +977,18 @@ namespace VideoImporter
 
                 RefreshDynamicCountersAndTree();
                 _progressBar.Value = 100;
-                _statusBarText.Text = string.Format("Import zakończony. Skopiowano {0} plików.", importedCount);
-                MessageBox.Show(string.Format("Import zakończony pomyślnie.\nSkopiowano plików: {0}", importedCount),
-                    "Gotowe", MessageBoxButton.OK, MessageBoxImage.Information);
+                _statusBarText.Text = L.F("StatusImportDone", importedCount);
+                ShowAppMessage(L.T("MsgReady"), L.F("MsgImportDone", importedCount));
             }
             catch (OperationCanceledException)
             {
                 RefreshDynamicCountersAndTree();
-                _statusBarText.Text = "Import został przerwany przez użytkownika.";
+                _statusBarText.Text = L.T("StatusImportCancelled");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Błąd podczas importu: " + ex.Message, "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
-                _statusBarText.Text = "Błąd importu.";
+                ShowAppMessage(L.T("MsgError"), L.F("MsgImportErr", ex.Message));
+                _statusBarText.Text = L.T("StatusImportError");
             }
             finally
             {
@@ -1004,14 +1017,14 @@ namespace VideoImporter
 
             int photosSkipped = _lastScanResult != null ? _lastScanResult.SkippedPhotosCount : 0;
 
-            _summaryNewText.Text = string.Format("Do zaimportowania: {0} ({1})",
+            _summaryNewText.Text = L.F("ToImportCount",
                 selectedNewCount, VideoFileItem.FormatBytes(selectedNewBytes));
-            _summarySkippedText.Text = string.Format("Już zaimportowane (pominięte): {0}", skippedCount);
-            _summaryPhotosText.Text = string.Format("Pominięte zdjęcia: {0}", photosSkipped);
+            _summarySkippedText.Text = L.F("SkippedImportedCount", skippedCount);
+            _summaryPhotosText.Text = L.F("SkippedPhotosCount", photosSkipped);
 
-            _rightCountText.Text = string.Format("Pliki do skopiowania z karty: {0}", selectedNewCount);
-            _rightSizeText.Text = string.Format("Łączny rozmiar: {0}", VideoFileItem.FormatBytes(selectedNewBytes));
-            _rightSkippedText.Text = string.Format("Pominięte (już zaimportowane): {0}", skippedCount);
+            _rightCountText.Text = L.F("RightFilesToCopy", selectedNewCount);
+            _rightSizeText.Text = L.F("RightTotalSize", VideoFileItem.FormatBytes(selectedNewBytes));
+            _rightSkippedText.Text = L.F("RightSkipped", skippedCount);
 
             _importBtn.IsEnabled = !_isBusy && selectedNewCount > 0 && !string.IsNullOrWhiteSpace(_destBox.Text);
 
@@ -1111,6 +1124,138 @@ namespace VideoImporter
             }
 
             return btn;
+        }
+
+        private void ShowAppMessage(string title, string message)
+        {
+            Window dlg = new Window
+            {
+                Owner = this,
+                Title = title,
+                Width = 420,
+                SizeToContent = SizeToContent.Height,
+                ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Topmost = true,
+                ShowInTaskbar = false,
+                FontFamily = FontFamily,
+                Icon = Icon
+            };
+            dlg.SetResourceReference(BackgroundProperty, "WindowBg");
+            dlg.SetResourceReference(ForegroundProperty, "TextPrimary");
+
+            Border card = CreateCard(new Thickness(16));
+            card.Margin = new Thickness(12);
+            StackPanel stack = new StackPanel();
+
+            TextBlock msgText = new TextBlock
+            {
+                Text = message,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 13,
+                Margin = new Thickness(0, 0, 0, 16)
+            };
+            msgText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            stack.Children.Add(msgText);
+
+            Button okBtn = CreateButton("OK", true);
+            okBtn.Width = 96;
+            okBtn.HorizontalAlignment = HorizontalAlignment.Right;
+            okBtn.IsDefault = true;
+            okBtn.IsCancel = true;
+            okBtn.Click += delegate { dlg.Close(); };
+            stack.Children.Add(okBtn);
+
+            card.Child = stack;
+            dlg.Content = card;
+            dlg.ShowDialog();
+        }
+
+        private void ShowAboutDialog()
+        {
+            Window dlg = new Window
+            {
+                Owner = this,
+                Title = L.T("SecAbout") + " — " + AppInfo.Name,
+                Width = 480,
+                SizeToContent = SizeToContent.Height,
+                ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Topmost = true,
+                ShowInTaskbar = false,
+                FontFamily = FontFamily,
+                Icon = Icon
+            };
+            dlg.SetResourceReference(BackgroundProperty, "WindowBg");
+            dlg.SetResourceReference(ForegroundProperty, "TextPrimary");
+
+            Border card = CreateCard(new Thickness(16));
+            card.Margin = new Thickness(12);
+            StackPanel stack = new StackPanel();
+
+            TextBlock versionInfo = new TextBlock
+            {
+                Text = L.F("AboutVer", AppInfo.Name, AppInfo.Version),
+                FontWeight = FontWeights.SemiBold,
+                FontSize = 14
+            };
+            versionInfo.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            stack.Children.Add(versionInfo);
+
+            TextBlock authorInfo = new TextBlock { Margin = new Thickness(0, 6, 0, 0) };
+            authorInfo.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            authorInfo.Inlines.Add(new System.Windows.Documents.Run(L.F("AboutAuthor", AppInfo.Author) + "  •  "));
+            System.Windows.Documents.Hyperlink webLink = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(AppInfo.Website))
+            {
+                NavigateUri = new Uri("https://" + AppInfo.Website)
+            };
+            webLink.SetResourceReference(System.Windows.Documents.Hyperlink.ForegroundProperty, "AccentText");
+            webLink.RequestNavigate += delegate
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://" + AppInfo.Website) { UseShellExecute = true }); } catch { }
+            };
+            authorInfo.Inlines.Add(webLink);
+            stack.Children.Add(authorInfo);
+
+            TextBlock licenseInfo = new TextBlock
+            {
+                Text = L.F("AboutLicense", L.T("LicenseShort"), AppInfo.Copyright),
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 6, 0, 0)
+            };
+            licenseInfo.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            stack.Children.Add(licenseInfo);
+
+            TextBlock pathInfo = new TextBlock
+            {
+                Text = L.T("AboutConfig"),
+                FontSize = 11,
+                Margin = new Thickness(0, 4, 0, 14)
+            };
+            pathInfo.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            stack.Children.Add(pathInfo);
+
+            DockPanel btnRow = new DockPanel { LastChildFill = false };
+            Button licBtn = CreateButton(L.T("ShowLicenseBtn"), false);
+            licBtn.Height = 28;
+            licBtn.Click += delegate { SettingsWindow.ShowLicenseDialog(dlg); };
+            DockPanel.SetDock(licBtn, Dock.Left);
+            btnRow.Children.Add(licBtn);
+
+            Button closeBtn = CreateButton(L.T("CloseBtn"), true);
+            closeBtn.Width = 96;
+            closeBtn.Height = 28;
+            closeBtn.IsDefault = true;
+            closeBtn.IsCancel = true;
+            closeBtn.Click += delegate { dlg.Close(); };
+            DockPanel.SetDock(closeBtn, Dock.Right);
+            btnRow.Children.Add(closeBtn);
+
+            stack.Children.Add(btnRow);
+            card.Child = stack;
+            dlg.Content = card;
+            dlg.ShowDialog();
         }
     }
 }

@@ -10,6 +10,7 @@ $outExe = Join-Path $PSScriptRoot "VideoImporter.exe"
 $iconPath = Join-Path $PSScriptRoot "src\app.ico"
 
 $sources = @(
+    (Join-Path $PSScriptRoot "src\Localization.cs"),
     (Join-Path $PSScriptRoot "src\Models.cs"),
     (Join-Path $PSScriptRoot "src\ThemeManager.cs"),
     (Join-Path $PSScriptRoot "src\MetadataHelper.cs"),

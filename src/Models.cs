@@ -58,7 +58,7 @@ namespace VideoImporter
         {
             get
             {
-                return string.IsNullOrEmpty(_fileHash) ? "MD5: brak" : "MD5 ✓";
+                return string.IsNullOrEmpty(_fileHash) ? L.T("HashMissing") : "MD5 ✓";
             }
         }
 
@@ -67,7 +67,7 @@ namespace VideoImporter
             get
             {
                 return string.IsNullOrEmpty(_fileHash)
-                    ? "Suma kontrolna MD5 nie została jeszcze wygenerowana"
+                    ? L.T("HashMissingTip")
                     : "MD5: " + _fileHash;
             }
         }
@@ -143,10 +143,10 @@ namespace VideoImporter
             {
                 switch (_status)
                 {
-                    case ImportStatus.New: return "Do importu";
-                    case ImportStatus.AlreadyImported: return "Już zaimportowany";
-                    case ImportStatus.Imported: return "Zaimportowano";
-                    case ImportStatus.SkippedError: return "Błąd";
+                    case ImportStatus.New: return L.T("StatusNew");
+                    case ImportStatus.AlreadyImported: return L.T("StatusAlreadyImported");
+                    case ImportStatus.Imported: return L.T("StatusImported");
+                    case ImportStatus.SkippedError: return L.T("StatusErr");
                     default: return "";
                 }
             }
@@ -209,17 +209,17 @@ namespace VideoImporter
             {
                 if (ExistingCount > 0 && NewCount > 0)
                 {
-                    return string.Format("{0}  —  {1} do skopiowania ({2}), {3} pominiętych",
+                    return L.F("TreeCopyAndSkip",
                         Name, NewCount, VideoFileItem.FormatBytes(NewBytes), ExistingCount);
                 }
                 if (NewCount > 0)
                 {
-                    return string.Format("{0}  —  {1} do skopiowania ({2})",
+                    return L.F("TreeCopyOnly",
                         Name, NewCount, VideoFileItem.FormatBytes(NewBytes));
                 }
                 if (ExistingCount > 0)
                 {
-                    return string.Format("{0}  —  0 nowych ({1} już istnieje)",
+                    return L.F("TreeExistingOnly",
                         Name, ExistingCount);
                 }
                 return Name;
@@ -262,6 +262,7 @@ namespace VideoImporter
         public string FileNameTemplate { get; set; }
         public bool VerifyByChecksum { get; set; }
         public double CardWidth { get; set; }
+        public string Language { get; set; }
 
         public AppSettings()
         {
@@ -276,6 +277,7 @@ namespace VideoImporter
             FileNameTemplate = DefaultFileNameTemplate;
             VerifyByChecksum = false;
             CardWidth = 206.0;
+            Language = "pl";
         }
 
         public AppSettings Clone()
@@ -292,7 +294,8 @@ namespace VideoImporter
                 EnableCustomFileName = EnableCustomFileName,
                 FileNameTemplate = string.IsNullOrWhiteSpace(FileNameTemplate) ? DefaultFileNameTemplate : FileNameTemplate,
                 VerifyByChecksum = VerifyByChecksum,
-                CardWidth = CardWidth >= 140.0 && CardWidth <= 360.0 ? CardWidth : 206.0
+                CardWidth = CardWidth >= 140.0 && CardWidth <= 360.0 ? CardWidth : 206.0,
+                Language = (Language == "en") ? "en" : "pl"
             };
         }
 
