@@ -214,7 +214,7 @@ namespace VideoImporter
         {
             result.TreeRoots.Clear();
             string rootName = string.IsNullOrWhiteSpace(destRootDir)
-                ? "(Wybierz katalog docelowy)"
+                ? L.T("TreeEmptyDest")
                 : destRootDir;
 
             FolderTreeNode root = new FolderTreeNode
@@ -895,7 +895,8 @@ namespace VideoImporter
                     "EnableCustomFileName=" + (settings.EnableCustomFileName ? "1" : "0"),
                     "FileNameTemplate=" + (settings.FileNameTemplate ?? AppSettings.DefaultFileNameTemplate),
                     "VerifyByChecksum=" + (settings.VerifyByChecksum ? "1" : "0"),
-                    "CardWidth=" + settings.CardWidth.ToString("0", CultureInfo.InvariantCulture)
+                    "CardWidth=" + settings.CardWidth.ToString("0", CultureInfo.InvariantCulture),
+                    "Language=" + ((settings.Language == "en") ? "en" : "pl")
                 };
                 File.WriteAllLines(path, lines, Encoding.UTF8);
             }
@@ -948,6 +949,9 @@ namespace VideoImporter
                                 {
                                     settings.CardWidth = cw;
                                 }
+                                break;
+                            case "Language":
+                                settings.Language = (val == "en") ? "en" : "pl";
                                 break;
                         }
                     }

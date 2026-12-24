@@ -107,4 +107,4 @@ powershell -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 
 ## 8. Licencja
 
-Projekt jest udostępniony na licencji **MIT** — szczegóły w pliku [LICENSE](LICENSE).
+Projekt jest udostępniony na **Licencji Freeware z zakazem odsprzedaży** — każdy może używać programu za darmo zarówno do celów prywatnych, jak i komercyjnych, natomiast sprzedaż i odpłatne udostępnianie samego oprogramowania przez osoby trzecie są zabronione. Szczegóły w pliku [LICENSE](LICENSE).
