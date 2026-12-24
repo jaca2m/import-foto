@@ -102,3 +102,9 @@ powershell -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 - **v1.6.0** — znacznik `MD5 ✓` w ramce oraz możliwość zaznaczenia już istniejącego pliku do ponownego importu z usunięciem poprzedniego.
 - **v1.7.0** — zmiana przycisku na `Importuj`, widoczny status `MD5 ✓` / `MD5: brak`, suwak skalowania ramek (`Rozmiar:`).
 - **v1.7.1** — poprawione style `ScrollBar` i `ProgressBar` w trybie ciemnym.
+
+---
+
+## 8. Licencja
+
+Projekt jest udostępniony na licencji **MIT** — szczegóły w pliku [LICENSE](LICENSE).
