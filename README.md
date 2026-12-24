@@ -1,99 +1,108 @@
-# Importer Filmów (`VideoImporter`)
+**Language:** **English** | [Polski](README.pl.md)
 
-Lokalna aplikacja desktopowa dla systemu Windows do importu plików filmowych (z pominięciem zdjęć) z karty pamięci lub folderu źródłowego do uporządkowanego archiwum.
+# VideoImporter
 
-**Aktualna wersja w kodzie:** `1.10.0` (`AppInfo.Version` w `src/ThemeManager.cs`)
+A lightweight, standalone Windows desktop application (WPF, .NET Framework 4.x) for importing video files from SD cards or folders into a structured date-based archive — automatically skipping photos and previously imported files.
 
----
-
-## Podgląd aplikacji
-
-### Tryb ciemny (Dark Mode)
-![VideoImporter — tryb ciemny](docs/screenshot-dark.png)
-
-### Tryb jasny (Light Mode)
-![VideoImporter — tryb jasny](docs/screenshot-light.png)
+**Current version:** `1.10.0` (`AppInfo.Version` in `src/ThemeManager.cs`)  
+**Author:** Jacek Markiewicz ([www.jacekmarkiewicz.pl](https://www.jacekmarkiewicz.pl))
 
 ---
 
-## 1. Główne funkcje i wymagania
+## Screenshots
 
-- **Import wyłącznie plików wideo** — automatyczne pomijanie zdjęć (`.jpg`, `.jpeg`, `.png`, `.heic`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.dng`, itp.) z licznikiem pominiętych zdjęć.
-- **Struktura katalogów docelowych** — wskazany katalog jest korzeniem, a pliki trafiają do:
-  `<korzeń>\<RRRR>\<RRRR-MM>\<RRRR-MM-DD>\<plik>` (na podstawie daty pliku).
-- **Pomijanie już zaimportowanych plików**:
-  - **Szybki tryb domyślny**: weryfikacja po ukrytym pliku stanu `.video_import_state.tsv` (`oryginalna nazwa | rozmiar | czas modyfikacji`) oraz istnieniu i rozmiarze pliku w katalogu docelowym.
-  - **Opcjonalna weryfikacja MD5 (Etap 2 w tle)**: po szybkim wyświetleniu zawartości karty program może w tle policzyć sumy `MD5` i wykryć duplikaty nawet pod zmienioną nazwą.
-  - **Ponowny import istniejącego pliku**: ręczne zaznaczenie pliku o statusie `Już zaimportowany` powoduje bezpieczne skopiowanie przez `.import_tmp`, usunięcie poprzedniego pliku w archiwum i zapisanie nowego (np. ze zmienioną nazwą).
-- **Zmiana nazwy podczas importu** — opcjonalny szablon z elementami: `{rok}`, `{miesiac}`, `{dzien}`, `{urzadzenie}` (odczyt z metadanych Windows Shell / atomów `moov` MP4/MOV), `{oryginalna}`.
-- **Miniaturki wideo i skalowanie** — asynchroniczne pobieranie miniaturek z powłoki Windows oraz suwak `Rozmiar:` (`140–340 px`) do powiększania/zmniejszania ramek.
-- **Znacznik MD5 w ramce** — `MD5 ✓` (gdy suma jest wygenerowana lub odczytana ze stanu) albo `MD5: brak`.
-- **Prawy panel** — podsumowanie liczby i rozmiaru plików do skopiowania z karty oraz drzewo docelowej struktury katalogów.
-- **Tryb jasny i ciemny (Dark Mode)** oraz okno konfiguracji (`⚙`), z automatycznym zapamiętywaniem ostatnich katalogów i opcji.
+### Dark Mode
+![VideoImporter — Dark Mode](docs/screenshot-dark.png)
+
+### Light Mode
+![VideoImporter — Light Mode](docs/screenshot-light.png)
 
 ---
 
-## 2. Stos technologiczny
+## 1. Key Features
 
-- **Język:** C# (składnia C# 5.0 kompatybilna z `csc.exe` w .NET Framework 4)
-- **Runtime:** .NET Framework 4.x (wbudowany w Windows 10/11, zero zewnętrznych zależności)
+- **Videos only (skips photos)** — automatically ignores photo formats (`.jpg`, `.jpeg`, `.png`, `.heic`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.dng`, etc.) and displays the skipped photo count.
+- **Quick SD Card / Removable Drive Picker (`SD ▾`)** — detects connected removable drives with volume label and capacity.
+- **Structured Destination Folders** — organizes imported videos into:
+  `<root>\<YYYY>\<YYYY-MM>\<YYYY-MM-DD>\<filename>` based on file date.
+- **Smart Duplicate Skipping**:
+  - **Fast default mode**: checks a hidden state file `.video_import_state.tsv` (`original name | size | modified ticks`) and existing files in the destination.
+  - **Optional MD5 verification (Phase 2 in background)**: displays the card contents immediately, then computes `MD5` checksums in the background to detect duplicates even under different filenames.
+  - **Safe re-import**: manually checking an `Already imported` file copies the new version safely via `.import_tmp`, deletes the previous file in the archive, and writes the new file (e.g., with an updated rename template).
+- **Custom Filename Template** — optional renaming during import using `{rok}` (year), `{miesiac}` (month), `{dzien}` (day), `{urzadzenie}` (camera/device model read from Windows Shell properties or MP4/MOV `moov` atoms), and `{oryginalna}` (original name).
+- **Thumbnails, Scaling & Playback** — asynchronous Windows Shell video thumbnails, live card size slider (`140–340 px`), `Ctrl`/`Shift` multi-select with bulk checkbox toggling, and double-click to open the clip in your default player.
+- **MD5 Status Badge** — each card clearly shows `MD5 ✓` (checksum computed or loaded from state) or `MD5: none`.
+- **Right Panel Preview** — shows total files/bytes to copy from the card and a live tree preview of the target folder hierarchy.
+- **Light & Dark Mode** + **Polish / English UI** — switchable in Settings (`⚙`), with automatic persistence of last used folders and preferences.
+
+---
+
+## 2. Tech Stack
+
+- **Language:** C# (C# 5.0 syntax compatible with .NET Framework 4 `csc.exe`)
+- **Runtime:** .NET Framework 4.x (built into Windows 10/11 — zero external dependencies)
 - **UI:** WPF (`PresentationFramework.dll`, `PresentationCore.dll`, `WindowsBase.dll`, `System.Xaml.dll`) + `System.Windows.Forms.FolderBrowserDialog`
-- **Miniaturki i metadane urządzenia:**
+- **Thumbnails & Device Metadata:**
   - `IShellItemImageFactory` / `SHCreateItemFromParsingName` (`shell32.dll`, `gdi32.dll`)
-  - `IShellItem2` (`System.Photo.CameraModel`, `CameraManufacturer`, `System.Devices.ModelName`) + lekki parser nagłówka `moov` dla `.mp4`/`.mov`/`.m4v`/`.3gp`
-- **Sumy kontrolne:** `System.Security.Cryptography.MD5` (bufor 1 MB, obsługa anulowania `CancellationToken`)
-- **Kompilator:** `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`
+  - `IShellItem2` (`System.Photo.CameraModel`, `CameraManufacturer`, `System.Devices.ModelName`) + lightweight `moov` atom parser for `.mp4`/`.mov`/`.m4v`/`.3gp`
+- **Checksums:** `System.Security.Cryptography.MD5` (1 MB buffer, cancellable via `CancellationToken`)
+- **Compiler:** `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`
 
 ---
 
-## 3. Struktura plików projektu
+## 3. Project Structure
 
 ```text
 import-foto/
-├── build.ps1                 # Skrypt budujący VideoImporter.exe
-├── README.md                 # Dokumentacja projektu (ten plik)
-├── VideoImporter.exe         # Skompilowana aplikacja (po uruchomieniu build.ps1)
+├── .github/workflows/ci.yml  # GitHub Actions CI (tests + EXE build)
+├── build.ps1                 # Compiles VideoImporter.exe
+├── LICENSE                   # Freeware License — No Resale (PL/EN)
+├── README.md                 # Project documentation (English)
+├── README.pl.md              # Project documentation (Polish)
+├── VideoImporter.exe         # Compiled binary (built by build.ps1)
+├── docs/                     # Light & Dark mode screenshots
 ├── tests/
-│   └── Run-Tests.ps1         # Testy automatyczne logiki i stylów WPF
+│   └── Run-Tests.ps1         # Automated logic & WPF theme tests
 └── src/
-    ├── Program.cs            # Punkt wejścia [STAThread] i atrybuty wersji EXE
-    ├── App.ico / app.ico     # Wielorozdzielcza ikona (16, 32, 48, 64, 256 px)
-    ├── Models.cs             # Modele: VideoFileItem, FolderTreeNode, ScanResult, AppSettings
-    ├── ThemeManager.cs       # AppInfo.Version, palety Light/Dark, szablony WPF (Button, ComboBox, ScrollBar, ProgressBar)
-    ├── MetadataHelper.cs     # Odczyt modelu urządzenia z metadanych wideo
-    ├── ThumbnailHelper.cs    # Natywne pobieranie miniaturek z Windows Shell
-    ├── ImporterService.cs    # Skanowanie, MD5, stan importu, szablony nazw, kopiowanie i settings.ini
-    ├── SettingsWindow.cs     # Okno konfiguracji (⚙)
-    └── MainWindow.cs         # Główne okno aplikacji
+    ├── Program.cs            # [STAThread] entry point & assembly version attributes
+    ├── app.ico               # Multi-resolution icon (16, 32, 48, 64, 256 px)
+    ├── Localization.cs       # PL / EN translation dictionary
+    ├── Models.cs             # VideoFileItem, FolderTreeNode, ScanResult, AppSettings
+    ├── ThemeManager.cs       # AppInfo, Light/Dark palettes, custom WPF templates
+    ├── MetadataHelper.cs     # Video device metadata reader
+    ├── ThumbnailHelper.cs    # Native Windows Shell thumbnail extractor
+    ├── ImporterService.cs    # Scanning, MD5, import state, renaming, file copy, settings.ini
+    ├── SettingsWindow.cs     # Settings & About dialog (⚙)
+    └── MainWindow.cs         # Main application window
 ```
 
 ---
 
-## 4. Pliki konfiguracyjne i stanu
+## 4. Configuration & State Files
 
-- **Ustawienia aplikacji:** `%LocalAppData%\VideoImporter\settings.ini`
-  - przechowuje: `SourceDir`, `DestDir`, `DarkMode`, `AutoScanOnStartup`, `SkipAlreadyImported`, `VerifyByChecksum`, `SkipPhotos`, `VideoExtensions`, `EnableCustomFileName`, `FileNameTemplate`, `CardWidth`.
-- **Stan importu w katalogu docelowym:** `<katalog_docelowy>\.video_import_state.tsv` (plik z atrybutem `Hidden`)
-  - format kolumn (rozdzielanych tabulatorem):
+- **Application settings:** `%LocalAppData%\VideoImporter\settings.ini`
+  - stores: `SourceDir`, `DestDir`, `DarkMode`, `AutoScanOnStartup`, `SkipAlreadyImported`, `VerifyByChecksum`, `SkipPhotos`, `VideoExtensions`, `EnableCustomFileName`, `FileNameTemplate`, `CardWidth`, `Language`.
+- **Archive import state:** `<destination_root>\.video_import_state.tsv` (created with `Hidden` attribute)
+  - tab-separated columns:
     `OriginalFileName \t FileSize \t LastWriteTicksUtc \t RelativeTargetDir \t TargetFileName \t FileHash \t ImportedAtUtc`
 
 ---
 
-## 5. Jak zbudować projekt
+## 5. Building from Source
 
-Zamknij działające okno `VideoImporter.exe` (jeśli jest otwarte), a następnie uruchom w PowerShell:
+Close any running `VideoImporter.exe` window, then run in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Skrypt skompiluje wszystkie pliki z `src\` do pojedynczego pliku `VideoImporter.exe` z osadzoną ikoną `src\app.ico`.
+This compiles all files in `src\` into a single standalone `VideoImporter.exe` with the embedded `src\app.ico`.
 
 ---
 
-## 6. Testy automatyczne
+## 6. Automated Tests
 
-Aby uruchomić zestaw testów automatycznych (kompiluje aktualny kod z `src\` do katalogu tymczasowego, działa nawet przy otwartym `VideoImporter.exe`):
+Run the automated test suite (compiles `src\` to a temporary directory, so it works even while `VideoImporter.exe` is open):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
@@ -101,23 +110,23 @@ powershell -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 
 ---
 
-## 7. Historia wersji
+## 7. Version History
 
-- **v1.0.0** — podstawowy importer wideo (bez zdjęć), struktura `RRRR/RRRR-MM/RRRR-MM-DD`, miniaturki, drzewo w prawym panelu.
-- **v1.1.0** — tryb ciemny, okno konfiguracji (`⚙`), zapamiętywanie ustawień i wersjonowanie.
-- **v1.2.0** — własna ikona aplikacji (`app.ico`), zmiana nazw wg szablonu z odczytem urządzenia z metadanych.
-- **v1.3.0** — weryfikacja duplikatów po sumie kontrolnej oraz poprawki kontrolek trybu ciemnego (`Button`, `TextBox`).
-- **v1.4.0** — ukryty plik stanu `.video_import_state.tsv` w katalogu docelowym, dwuetapowe skanowanie, poprawiony `ComboBox` w trybie ciemnym.
-- **v1.5.0** — przełączenie opcjonalnej weryfikacji sum kontrolnych na szybsze `MD5`.
-- **v1.6.0** — znacznik `MD5 ✓` w ramce oraz możliwość zaznaczenia już istniejącego pliku do ponownego importu z usunięciem poprzedniego.
-- **v1.7.0** — zmiana przycisku na `Importuj`, widoczny status `MD5 ✓` / `MD5: brak`, suwak skalowania ramek (`Rozmiar:`).
-- **v1.7.1** — poprawione style `ScrollBar` i `ProgressBar` w trybie ciemnym.
-- **v1.8.0–v1.8.2** — wielokrotne zaznaczanie kafelków (`Ctrl`/`Shift`), okno podsumowania zawsze na wierzchu w trybie ciemnym, informacja o licencji.
-- **v1.9.0–v1.9.2** — pełna lokalizacja **Polski / English**, informacja o autorze (`Jacek Markiewicz`, `www.jacekmarkiewicz.pl`), licencja Freeware z zakazem odsprzedaży, okno „O programie” po kliknięciu wersji.
-- **v1.10.0** — szybki wybór karty SD / dysku wymiennego (`SD ▾`), otwieranie klipu po dwukliku na miniaturce, zrzuty ekranu w `README.md` oraz GitHub Actions CI (`.github/workflows/ci.yml`).
+- **v1.0.0** — core video-only importer, `YYYY/YYYY-MM/YYYY-MM-DD` folder structure, thumbnails, right-panel tree.
+- **v1.1.0** — Dark Mode, Settings dialog (`⚙`), persistent settings, versioning.
+- **v1.2.0** — custom app icon (`app.ico`), filename rename templates with device metadata detection.
+- **v1.3.0** — checksum-based duplicate detection and dark mode `Button`/`TextBox` fixes.
+- **v1.4.0** — hidden `.video_import_state.tsv` in destination root, two-phase scan, dark mode `ComboBox` template.
+- **v1.5.0** — switched optional checksum verification to faster `MD5`.
+- **v1.6.0** — `MD5 ✓` badge on cards and safe re-import of existing files (deletes previous file, saves renamed copy).
+- **v1.7.0** — `Import` button label, `MD5 ✓` / `MD5: none` indicator, thumbnail card scale slider (`Size:`).
+- **v1.7.1** — dark/light `ScrollBar` and `ProgressBar` templates.
+- **v1.8.0–v1.8.2** — `Ctrl`/`Shift` multi-select with bulk checkbox toggle, dark-mode topmost dialogs, in-app license viewer.
+- **v1.9.0–v1.9.2** — full **Polish / English** localization, author info (`Jacek Markiewicz`, `www.jacekmarkiewicz.pl`), Freeware (No Resale) license, clickable version badge opening About dialog.
+- **v1.10.0** — `SD ▾` removable drive quick picker, double-click video playback, README screenshots, GitHub Actions CI.
 
 ---
 
-## 8. Licencja
+## 8. License
 
-Projekt jest udostępniony na **Licencji Freeware z zakazem odsprzedaży** — każdy może używać programu za darmo zarówno do celów prywatnych, jak i komercyjnych, natomiast sprzedaż i odpłatne udostępnianie samego oprogramowania przez osoby trzecie są zabronione. Szczegóły w pliku [LICENSE](LICENSE).
+Released under the **Freeware License — No Resale**: anyone may download and use the software free of charge for both personal and commercial purposes, while selling, reselling, renting, or charging a fee for the software itself by third parties is prohibited. See [LICENSE](LICENSE) for full terms.
