@@ -10,8 +10,8 @@ namespace VideoImporter
     public static class AppInfo
     {
         public const string Name = "Importer Filmów";
-        public const string Version = "1.7.1";
-        public const string AssemblyVersion = "1.7.1.0";
+        public const string Version = "1.8.0";
+        public const string AssemblyVersion = "1.8.0.0";
     }
 
     public static class ThemeManager
@@ -306,6 +306,28 @@ namespace VideoImporter
             sbStyle.Triggers.Add(horizTrigger);
 
             res[typeof(ScrollBar)] = sbStyle;
+
+            // ListBoxItem selection style for thumbnail cards
+            Style lbiStyle = new Style(typeof(ListBoxItem));
+            ControlTemplate lbiTemplate = new ControlTemplate(typeof(ListBoxItem));
+            FrameworkElementFactory lbiBorder = new FrameworkElementFactory(typeof(Border), "lbiBd");
+            lbiBorder.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            lbiBorder.SetValue(Border.BorderBrushProperty, Brushes.Transparent);
+            lbiBorder.SetValue(Border.BorderThicknessProperty, new Thickness(2));
+            lbiBorder.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
+            lbiBorder.SetValue(FrameworkElement.MarginProperty, new Thickness(2));
+            FrameworkElementFactory lbiPresenter = new FrameworkElementFactory(typeof(ContentPresenter));
+            lbiBorder.AppendChild(lbiPresenter);
+            lbiTemplate.VisualTree = lbiBorder;
+
+            Trigger lbiSelected = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
+            lbiSelected.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("AccentText"), "lbiBd"));
+            lbiSelected.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("SubBoxBg"), "lbiBd"));
+            lbiTemplate.Triggers.Add(lbiSelected);
+
+            lbiStyle.Setters.Add(new Setter(Control.TemplateProperty, lbiTemplate));
+            lbiStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
+            res[typeof(ListBoxItem)] = lbiStyle;
         }
 
         private static ControlTemplate CreateScrollBarTemplate(bool vertical)
