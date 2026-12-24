@@ -10,8 +10,8 @@ namespace VideoImporter
     public static class AppInfo
     {
         public const string Name = "Importer Filmów";
-        public const string Version = "1.8.0";
-        public const string AssemblyVersion = "1.8.0.0";
+        public const string Version = "1.8.1";
+        public const string AssemblyVersion = "1.8.1.0";
     }
 
     public static class ThemeManager

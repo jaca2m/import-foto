@@ -554,7 +554,7 @@ namespace VideoImporter
         {
             if (_isBusy)
             {
-                MessageBox.Show("Poczekaj na zakończenie bieżącej operacji.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowAppMessage("Informacja", "Poczekaj na zakończenie bieżącej operacji.");
                 return;
             }
 
@@ -746,7 +746,7 @@ namespace VideoImporter
 
             if (string.IsNullOrWhiteSpace(sourceDir) || !Directory.Exists(sourceDir))
             {
-                MessageBox.Show("Wskazany katalog źródłowy nie istnieje.", "Brak źródła", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ShowAppMessage("Brak źródła", "Wskazany katalog źródłowy nie istnieje.");
                 return;
             }
 
@@ -824,7 +824,7 @@ namespace VideoImporter
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Błąd podczas skanowania: " + ex.Message, "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowAppMessage("Błąd", "Błąd podczas skanowania: " + ex.Message);
                 _statusBarText.Text = "Błąd skanowania.";
             }
             finally
@@ -898,8 +898,7 @@ namespace VideoImporter
             string destDir = _destBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(destDir))
             {
-                MessageBox.Show("Wskaż katalog docelowy (korzeń), do którego mają zostać zaimportowane filmy.",
-                    "Brak katalogu docelowego", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ShowAppMessage("Brak katalogu docelowego", "Wskaż katalog docelowy (korzeń), do którego mają zostać zaimportowane filmy.");
                 return;
             }
 
@@ -914,7 +913,7 @@ namespace VideoImporter
 
             if (toImport.Count == 0)
             {
-                MessageBox.Show("Brak nowych zaznaczonych plików do zaimportowania.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowAppMessage("Informacja", "Brak nowych zaznaczonych plików do zaimportowania.");
                 return;
             }
 
@@ -964,8 +963,7 @@ namespace VideoImporter
                 RefreshDynamicCountersAndTree();
                 _progressBar.Value = 100;
                 _statusBarText.Text = string.Format("Import zakończony. Skopiowano {0} plików.", importedCount);
-                MessageBox.Show(string.Format("Import zakończony pomyślnie.\nSkopiowano plików: {0}", importedCount),
-                    "Gotowe", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowAppMessage("Gotowe", string.Format("Import zakończony pomyślnie.\nSkopiowano plików: {0}", importedCount));
             }
             catch (OperationCanceledException)
             {
@@ -974,7 +972,7 @@ namespace VideoImporter
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Błąd podczas importu: " + ex.Message, "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowAppMessage("Błąd", "Błąd podczas importu: " + ex.Message);
                 _statusBarText.Text = "Błąd importu.";
             }
             finally
@@ -1111,6 +1109,51 @@ namespace VideoImporter
             }
 
             return btn;
+        }
+
+        private void ShowAppMessage(string title, string message)
+        {
+            Window dlg = new Window
+            {
+                Owner = this,
+                Title = title,
+                Width = 420,
+                SizeToContent = SizeToContent.Height,
+                ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Topmost = true,
+                ShowInTaskbar = false,
+                FontFamily = FontFamily,
+                Icon = Icon
+            };
+            dlg.SetResourceReference(BackgroundProperty, "WindowBg");
+            dlg.SetResourceReference(ForegroundProperty, "TextPrimary");
+
+            Border card = CreateCard(new Thickness(16));
+            card.Margin = new Thickness(12);
+            StackPanel stack = new StackPanel();
+
+            TextBlock msgText = new TextBlock
+            {
+                Text = message,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 13,
+                Margin = new Thickness(0, 0, 0, 16)
+            };
+            msgText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            stack.Children.Add(msgText);
+
+            Button okBtn = CreateButton("OK", true);
+            okBtn.Width = 96;
+            okBtn.HorizontalAlignment = HorizontalAlignment.Right;
+            okBtn.IsDefault = true;
+            okBtn.IsCancel = true;
+            okBtn.Click += delegate { dlg.Close(); };
+            stack.Children.Add(okBtn);
+
+            card.Child = stack;
+            dlg.Content = card;
+            dlg.ShowDialog();
         }
     }
 }
