@@ -53,7 +53,7 @@ A lightweight, standalone Windows desktop application (WPF, .NET Framework 4.x) 
 ## 3. Project Structure
 
 ```text
-import-foto/
+import-video/
 ├── .github/workflows/ci.yml  # GitHub Actions CI (tests + EXE build)
 ├── build.ps1                 # Compiles VideoImporter.exe
 ├── LICENSE                   # Freeware License — No Resale (PL/EN)

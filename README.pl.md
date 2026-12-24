@@ -52,7 +52,7 @@ Lokalna aplikacja desktopowa dla systemu Windows do importu plików filmowych (z
 ## 3. Struktura plików projektu
 
 ```text
-import-foto/
+import-video/
 ├── .github/workflows/ci.yml  # GitHub Actions CI (testy + budowanie EXE)
 ├── build.ps1                 # Skrypt budujący VideoImporter.exe
 ├── LICENSE                   # Licencja Freeware z zakazem odsprzedaży (PL/EN)
