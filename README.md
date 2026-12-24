@@ -2,7 +2,17 @@
 
 Lokalna aplikacja desktopowa dla systemu Windows do importu plików filmowych (z pominięciem zdjęć) z karty pamięci lub folderu źródłowego do uporządkowanego archiwum.
 
-**Aktualna wersja w kodzie:** `1.7.1` (`AppInfo.Version` w `src/ThemeManager.cs`)
+**Aktualna wersja w kodzie:** `1.10.0` (`AppInfo.Version` w `src/ThemeManager.cs`)
+
+---
+
+## Podgląd aplikacji
+
+### Tryb ciemny (Dark Mode)
+![VideoImporter — tryb ciemny](docs/screenshot-dark.png)
+
+### Tryb jasny (Light Mode)
+![VideoImporter — tryb jasny](docs/screenshot-light.png)
 
 ---
 
@@ -102,6 +112,9 @@ powershell -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 - **v1.6.0** — znacznik `MD5 ✓` w ramce oraz możliwość zaznaczenia już istniejącego pliku do ponownego importu z usunięciem poprzedniego.
 - **v1.7.0** — zmiana przycisku na `Importuj`, widoczny status `MD5 ✓` / `MD5: brak`, suwak skalowania ramek (`Rozmiar:`).
 - **v1.7.1** — poprawione style `ScrollBar` i `ProgressBar` w trybie ciemnym.
+- **v1.8.0–v1.8.2** — wielokrotne zaznaczanie kafelków (`Ctrl`/`Shift`), okno podsumowania zawsze na wierzchu w trybie ciemnym, informacja o licencji.
+- **v1.9.0–v1.9.2** — pełna lokalizacja **Polski / English**, informacja o autorze (`Jacek Markiewicz`, `www.jacekmarkiewicz.pl`), licencja Freeware z zakazem odsprzedaży, okno „O programie” po kliknięciu wersji.
+- **v1.10.0** — szybki wybór karty SD / dysku wymiennego (`SD ▾`), otwieranie klipu po dwukliku na miniaturce, zrzuty ekranu w `README.md` oraz GitHub Actions CI (`.github/workflows/ci.yml`).
 
 ---
 

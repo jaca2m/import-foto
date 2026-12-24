@@ -197,11 +197,20 @@ namespace VideoImporter
             Grid.SetRow(_sourceBox, 0);
             Grid.SetColumn(_sourceBox, 1);
 
+            StackPanel srcBtnPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 8, 8) };
             Button browseSrcBtn = CreateButton(L.T("Browse"), false);
-            browseSrcBtn.Margin = new Thickness(0, 0, 8, 8);
+            browseSrcBtn.Margin = new Thickness(0, 0, 6, 0);
             browseSrcBtn.Click += delegate { BrowseFolder(_sourceBox, L.T("PickSourceDlg")); };
-            Grid.SetRow(browseSrcBtn, 0);
-            Grid.SetColumn(browseSrcBtn, 2);
+            srcBtnPanel.Children.Add(browseSrcBtn);
+
+            Button sdPickBtn = CreateButton("SD ▾", false);
+            sdPickBtn.Padding = new Thickness(8, 0, 8, 0);
+            sdPickBtn.ToolTip = L.T("RemovableDrivesTip");
+            sdPickBtn.Click += delegate { ShowRemovableDrivesMenu(sdPickBtn); };
+            srcBtnPanel.Children.Add(sdPickBtn);
+
+            Grid.SetRow(srcBtnPanel, 0);
+            Grid.SetColumn(srcBtnPanel, 2);
 
             _scanBtn = CreateButton(L.T("ScanSource"), true);
             _scanBtn.Margin = new Thickness(0, 0, 8, 8);
@@ -274,7 +283,7 @@ namespace VideoImporter
 
             topGrid.Children.Add(srcLabel);
             topGrid.Children.Add(_sourceBox);
-            topGrid.Children.Add(browseSrcBtn);
+            topGrid.Children.Add(srcBtnPanel);
             topGrid.Children.Add(_scanBtn);
             topGrid.Children.Add(_settingsBtn);
             topGrid.Children.Add(dstLabel);
@@ -401,6 +410,7 @@ namespace VideoImporter
                 SelectionMode = SelectionMode.Extended,
                 ItemTemplate = CreateVideoCardTemplate()
             };
+            _videoListBox.MouseDoubleClick += OnVideoListDoubleClick;
             ScrollViewer.SetHorizontalScrollBarVisibility(_videoListBox, ScrollBarVisibility.Disabled);
 
             FrameworkElementFactory wrapFactory = new FrameworkElementFactory(typeof(WrapPanel));
@@ -687,6 +697,72 @@ namespace VideoImporter
             card.AppendChild(stack);
             template.VisualTree = card;
             return template;
+        }
+
+        private void ShowRemovableDrivesMenu(Button anchor)
+        {
+            ContextMenu menu = new ContextMenu();
+            menu.SetResourceReference(ContextMenu.BackgroundProperty, "InputBg");
+            menu.SetResourceReference(ContextMenu.ForegroundProperty, "TextPrimary");
+            menu.SetResourceReference(ContextMenu.BorderBrushProperty, "InputBorder");
+
+            bool foundAny = false;
+            try
+            {
+                foreach (DriveInfo drive in DriveInfo.GetDrives())
+                {
+                    if (drive.DriveType == DriveType.Removable && drive.IsReady)
+                    {
+                        foundAny = true;
+                        string label = string.IsNullOrWhiteSpace(drive.VolumeLabel)
+                            ? string.Format("{0} ({1})", drive.Name, VideoFileItem.FormatBytes(drive.TotalSize))
+                            : string.Format("{0} ({1} — {2})", drive.Name, drive.VolumeLabel, VideoFileItem.FormatBytes(drive.TotalSize));
+
+                        string drivePath = drive.RootDirectory.FullName;
+                        MenuItem mi = new MenuItem { Header = label };
+                        mi.SetResourceReference(MenuItem.ForegroundProperty, "TextPrimary");
+                        mi.Click += delegate
+                        {
+                            _sourceBox.Text = drivePath;
+                            PersistCurrentDirectories();
+                        };
+                        menu.Items.Add(mi);
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            if (!foundAny)
+            {
+                MenuItem empty = new MenuItem { Header = L.T("NoRemovableDrives"), IsEnabled = false };
+                menu.Items.Add(empty);
+            }
+
+            menu.PlacementTarget = anchor;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+
+        private void OnVideoListDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            VideoFileItem item = _videoListBox != null ? _videoListBox.SelectedItem as VideoFileItem : null;
+            if (item == null || string.IsNullOrWhiteSpace(item.SourcePath) || !File.Exists(item.SourcePath))
+            {
+                return;
+            }
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(item.SourcePath)
+                {
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                ShowAppMessage(L.T("MsgError"), ex.Message);
+            }
         }
 
         private void OnCheckBoxClicked(object sender, RoutedEventArgs e)
