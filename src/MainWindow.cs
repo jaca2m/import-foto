@@ -397,6 +397,7 @@ namespace VideoImporter
             {
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent,
+                SelectionMode = SelectionMode.Extended,
                 ItemTemplate = CreateVideoCardTemplate()
             };
             ScrollViewer.SetHorizontalScrollBarVisibility(_videoListBox, ScrollBarVisibility.Disabled);
@@ -612,8 +613,7 @@ namespace VideoImporter
             check.SetValue(CheckBox.FontWeightProperty, FontWeights.SemiBold);
             check.SetResourceReference(CheckBox.ForegroundProperty, "TextPrimary");
             check.SetValue(CheckBox.MarginProperty, new Thickness(0, 0, 0, 3));
-            check.AddHandler(CheckBox.CheckedEvent, new RoutedEventHandler(OnItemSelectionChanged));
-            check.AddHandler(CheckBox.UncheckedEvent, new RoutedEventHandler(OnItemSelectionChanged));
+            check.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(OnCheckBoxClicked));
             stack.AppendChild(check);
 
             // Date & Size
@@ -674,8 +674,25 @@ namespace VideoImporter
             return template;
         }
 
-        private void OnItemSelectionChanged(object sender, RoutedEventArgs e)
+        private void OnCheckBoxClicked(object sender, RoutedEventArgs e)
         {
+            CheckBox cb = sender as CheckBox;
+            VideoFileItem clickedItem = cb != null ? cb.DataContext as VideoFileItem : null;
+            if (cb != null && clickedItem != null && _videoListBox != null && _videoListBox.SelectedItems.Count > 1)
+            {
+                if (_videoListBox.SelectedItems.Contains(clickedItem))
+                {
+                    bool newState = (cb.IsChecked == true);
+                    foreach (object sel in _videoListBox.SelectedItems)
+                    {
+                        VideoFileItem v = sel as VideoFileItem;
+                        if (v != null && v.CanSelect)
+                        {
+                            v.IsSelected = newState;
+                        }
+                    }
+                }
+            }
             RefreshDynamicCountersAndTree();
         }
 
