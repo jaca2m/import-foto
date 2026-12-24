@@ -1,0 +1,13 @@
+# Tymczasowe pliki i artefakty budowania
+*.import_tmp
+*.tmp
+*.log
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Plik stanu i ustawień (gdyby trafił do katalogu projektu)
+.video_import_state.tsv
+.video_import_history.tsv
+settings.ini
